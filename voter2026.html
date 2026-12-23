@@ -56,9 +56,19 @@ main:focus,h1:focus,h2:focus{outline:none}
 .panel h1{font-size:clamp(28px,5vw,42px);line-height:1.3}
 .panel h2{font-size:23px;line-height:1.4;margin-top:28px}
 .panel p{max-width:42em}
-.stepline{display:flex;gap:6px;margin-bottom:18px}
-.stepline i{height:6px;flex:1;background:var(--line)}
-.stepline i.on{background:var(--sea)}
+.stepline{display:flex;gap:6px;margin-bottom:18px;padding:0;list-style:none}
+.stepline li{flex:1;border-top:6px solid var(--line);padding-top:5px;font-size:14px;line-height:1.35;color:var(--soft)}
+.stepline li.on{border-color:var(--sea)}
+.stepline li[aria-current]{color:var(--ink);font-weight:700}
+.voter{font-size:16px}
+.self{background:var(--ink);color:var(--foam);padding:14px 18px;margin-top:14px}
+.self strong{display:block;font-size:20px;line-height:1.45;color:var(--durian)}
+.lock{background:var(--foam);color:var(--ink);padding:20px 26px;max-width:620px}
+.lock h2{font-size:26px;line-height:1.4}
+.pips{display:inline-flex;gap:5px;margin-right:10px;vertical-align:-3px}
+.pips i{width:18px;height:18px;border:2px solid var(--ink);background:#fff}
+.pips i.on{background:var(--tone)}
+.tray small{display:block;font-weight:400;font-size:15px}
 .traits{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px}
 .traits li{padding-left:16px;border-left:5px solid var(--tone)}
 .traits b{font-weight:700}
@@ -72,6 +82,7 @@ summary{font-weight:700;cursor:pointer}
 .search{position:sticky;top:0;z-index:2;background:var(--foam);padding:14px 0 10px}
 .mine{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .mine input{flex:1 1 240px}
+.mine label{flex-basis:100%;font-weight:700}
 .mine+.count{margin:10px 0}
 .search input,.mine input{width:100%;min-height:54px;padding:8px 16px;border:2px solid var(--sea);background:#fff;font-size:18px;border-radius:0}
 .search input::placeholder,.mine input::placeholder{color:#5C7A7D}
@@ -146,7 +157,7 @@ const GUIDE = {
     ]
   },
   S: {
-    title: 'ขวัญใจสายซับ', group: 'สายสนับสนุน', prizes: 3,
+    title: 'ขวัญใจสายซับ (สนับสนุน)', group: 'สายสนับสนุน', prizes: 3,
     intro: 'เลือกจากคนเบื้องหลังที่ขาดไปแล้วงานสะดุด',
     traits: [
       ['ทุ่มเท', 'ทำงานเต็มที่เสมอ ไม่ว่าจะมีใครเห็นหรือไม่'],
@@ -256,13 +267,29 @@ function find(list, q) {
   return list.filter(p => w.every(x => p.hay.includes(x))).map((p, i) => [score(p), i, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 }
 
+/* ---------- จำเครื่องที่โหวตแล้ว (ปลดเองเมื่อแอดมินล้างผลโหวต) ---------- */
+const LOCK = 'sawee-vote-2026';
+function lockGet() {
+  try {
+    const k = JSON.parse(localStorage.getItem(LOCK));
+    if (k && k.id && S.voted.has(k.id)) return k;
+    if (k) localStorage.removeItem(LOCK);
+  } catch (e) {}
+  return null;
+}
+function lockSet(p, at) { try { if (!lockGet()) localStorage.setItem(LOCK, JSON.stringify({ id: p.id, at })); } catch (e) {} }
+function lockText(k) {
+  const p = person(k.id);
+  return `ใช้โหวตในชื่อ <strong>${esc(p ? call(p) : k.id)}</strong>${p ? ` (${esc(p.name)})` : ''} เมื่อ ${dmy(k.at)} เวลา ${hhmm(k.at)}`;
+}
+
 /* ---------- หน้าจอ ---------- */
 function go(v) { history.pushState({ v }, ''); render(v); }
 addEventListener('popstate', e => {
   const v = (e.state && e.state.v) || 'home';
   dlg.close();
   if (S.sending) { history.pushState({ v: S.view }, ''); return; }
-  if (['P', 'S', 'review'].includes(v) && (!S.me || S.phase !== 'open')) return render('home');
+  if (['who', 'P', 'S', 'review'].includes(v) && (S.phase !== 'open' || lockGet() || (v !== 'who' && !S.me))) return render('home');
   render(v === 'done' ? 'home' : v);
 });
 function render(v) {
@@ -275,6 +302,7 @@ const turnText = () => `ใช้สิทธิ์แล้ว ${S.voted.size} 
 
 function home() {
   if (S.phase === 'result') return result();
+  const lock = S.phase === 'open' && lockGet();
   const head = { before: 'เปิดโหวตในอีก', open: 'เหลือเวลาโหวต', closed: 'ปิดโหวตแล้ว ประกาศผลในอีก' }[S.phase];
   const lead = {
     before: `โหวตบุคคลต้นแบบ 2026 วันที่ ${dmy(S.t.open)} เวลา ${hhmm(S.t.open)} ถึง ${hhmm(S.t.close)}`,
@@ -285,7 +313,8 @@ function home() {
     <h1><span>5 ทศวรรษ รพ.สวี</span><span>คนดีไม่สิ้นหาย</span></h1>
     <p class="lead">${lead}</p>
     <div class="clock cut"><p>${head}</p><div class="digits" id="digits" role="timer"></div></div>
-    <div class="row">${S.phase === 'open' ? '<button class="btn" id="start">เริ่มโหวต</button>' : ''}
+    ${lock ? `<div class="lock cut"><h2>เครื่องนี้ได้โหวตไปแล้ว</h2><p>${lockText(lock)}</p><p>ถ้าคุณยังไม่ได้โหวต ให้เปิดลิงก์นี้จากมือถือของคุณเอง</p></div>` : ''}
+    <div class="row">${S.phase === 'open' && !lock ? '<button class="btn" id="start">เริ่มโหวต</button>' : ''}
       <button class="btn alt" id="rules">กติกาและเกณฑ์</button></div>
     <p class="turn" id="turn">${S.phase === 'before' ? `ผู้มีสิทธิ์โหวต ${S.staff.length} คน` : turnText()}</p>
   </section>`;
@@ -304,10 +333,11 @@ function rules() {
       <li>ผู้มีสิทธิ์ลงคะแนน คือเจ้าหน้าที่โรงพยาบาลสวีตามรายชื่อในระบบ จำนวน ${S.staff.length} คน</li>
       <li>ลงคะแนนได้ในวันที่ ${dmy(S.t.open)} เวลา ${hhmm(S.t.open)} ถึง ${hhmm(S.t.close)} เมื่อพ้นเวลา ระบบปิดรับโดยอัตโนมัติ</li>
       <li>ผู้ลงคะแนนต้องเลือกชื่อของตนเอง และใช้สิทธิ์ได้คนละ 1 ครั้ง เมื่อส่งแล้วแก้ไขหรือลงคะแนนใหม่ไม่ได้</li>
-      <li>เลือกบุคคลต้นแบบจากสายวิชาชีพได้ไม่เกิน ${MAX} คน และขวัญใจสายซับจากสายสนับสนุนได้ไม่เกิน ${MAX} คน</li>
-      <li>เลือกไม่ครบหรือเว้นรางวัลใดก็ได้ แต่ต้องเลือกรวมอย่างน้อย 1 คน</li>
+      <li>อุปกรณ์ 1 เครื่องใช้ลงคะแนนได้ 1 คน กรุณาใช้มือถือของตนเอง</li>
+      <li>เลือกบุคคลต้นแบบจากสายวิชาชีพได้ไม่เกิน ${MAX} คน และ${GUIDE.S.title} จากสายสนับสนุนได้ไม่เกิน ${MAX} คน</li>
+      <li>ต้องเลือกให้ครบทั้ง 2 รางวัล รางวัลละอย่างน้อย 1 คน</li>
       <li>1 รายชื่อที่เลือก เท่ากับ 1 คะแนน ทุกคะแนนมีค่าเท่ากัน</li>
-      <li>บุคคลต้นแบบมี ${GUIDE.P.prizes} รางวัล ขวัญใจสายซับมี ${GUIDE.S.prizes} รางวัล หากมีผู้ได้คะแนนเท่ากับอันดับสุดท้าย ให้ได้รับรางวัลร่วมกันทุกคน</li>
+      <li>บุคคลต้นแบบมี ${GUIDE.P.prizes} รางวัล ${GUIDE.S.title} มี ${GUIDE.S.prizes} รางวัล หากมีผู้ได้คะแนนเท่ากับอันดับสุดท้าย ให้ได้รับรางวัลร่วมกันทุกคน</li>
       <li>ประกาศผลวันที่ ${dmy(S.t.reveal)} เวลา ${hhmm(S.t.reveal)}</li>
     </ol>
     <h2>ข้อมูลที่ระบบบันทึก</h2>
@@ -321,7 +351,7 @@ function rules() {
   $('#back').onclick = () => history.back();
 }
 
-const line = n => `<div class="stepline" role="img" aria-label="ขั้นที่ ${n} จาก 4">${[1, 2, 3, 4].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+const line = n => `<ol class="stepline">${['ตัวคุณเอง', 'บุคคลต้นแบบ', 'สายซับ (สนับสนุน)', 'ตรวจและส่ง'].map((t, i) => `<li class="${i < n ? 'on' : ''}"${i + 1 === n ? ' aria-current="step"' : ''}>${t}</li>`).join('')}</ol>`;
 const card = p => `<b>${esc(p.nick || p.name)}</b><small>${p.nick ? esc(p.name) + '<br>' : ''}${esc(p.job)}</small>`;
 const searchBox = `<div class="search"><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="ค้นหาชื่อ" placeholder="ค้นหาชื่อจริง ชื่อเล่น หรือตำแหน่ง"><p class="count" id="count" aria-live="polite"></p></div>`;
 
@@ -337,8 +367,9 @@ function wireList(source, draw, onTap) {
 }
 
 function who() {
-  app.innerHTML = `<section class="panel cut">${line(1)}<h1>คุณคือใคร</h1><p>พิมพ์ชื่อจริง ชื่อเล่น หรือตำแหน่งของตัวเอง แล้วกดค้นหา</p>
-    <form class="mine" id="mine"><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="ชื่อของฉัน" placeholder="พิมพ์ชื่อของคุณ"><button class="btn">ค้นหาชื่อของฉัน</button></form>
+  app.innerHTML = `<section class="panel cut">${line(1)}<h1>คุณเองชื่ออะไร</h1>
+    <div class="self"><strong>ใส่ชื่อของคุณเอง ไม่ใช่ชื่อคนที่จะโหวตให้</strong><span>คนที่คุณอยากโหวต จะได้เลือกในขั้นถัดไป</span></div>
+    <form class="mine" id="mine"><label for="q">ชื่อของฉัน (ผู้โหวต)</label><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="ชื่อจริงหรือชื่อเล่นของคุณเอง"><button class="btn">ค้นหาชื่อของฉัน</button></form>
     <p class="count" id="count" aria-live="polite"></p><div class="list" id="list"></div></section>`;
   const clear = t => { $('#count').textContent = t; $('#list').innerHTML = ''; };
   $('#q').oninput = () => clear('');          // แก้คำค้นแล้วต้องกดค้นหาใหม่
@@ -348,7 +379,7 @@ function who() {
     if (norm(q).length < 2) return clear('พิมพ์อย่างน้อย 2 ตัวอักษร');
     const r = find(S.staff, q);
     if (!r.length) return clear('ไม่พบชื่อนี้ ตรวจตัวสะกด หรือลองใช้ชื่อเล่น');
-    $('#count').textContent = `พบ ${r.length} คน แตะชื่อของคุณ`;
+    $('#count').textContent = `พบ ${r.length} คน แตะชื่อที่เป็นตัวคุณเอง`;
     $('#list').innerHTML = r.map(p => {
       const u = S.voted.has(p.id);
       return `<button class="person ${u ? 'used' : ''}" data-id="${esc(p.id)}">${card(p)}${u ? '<small><strong>ใช้สิทธิ์แล้ว</strong></small>' : ''}</button>`;
@@ -366,11 +397,11 @@ function who() {
     if (r.code === 'USED') return usedDialog(id, r);
     if (!r.ok) return ask('ตรวจสอบสิทธิ์ไม่สำเร็จ', esc(r.message), [['ปิด']]);
     const p = person(id);
-    ask(`คุณคือ ${esc(call(p))} ใช่ไหม`, `${esc(p.name)}<br>${esc(p.job)}`, [['ใช่ เริ่มเลือก', () => {
+    ask(`คุณคือ ${esc(call(p))} ใช่ไหม`, `${esc(p.name)}<br>${esc(p.job)}</p><p><strong>ระบบจะใช้สิทธิ์โหวตของคนนี้</strong> ถ้านี่คือคนที่คุณอยากโหวตให้ ให้กด "ไม่ใช่ตัวฉัน"`, [['ใช่ ฉันเอง', () => {
       S.me = p; S.P = []; S.S = [];
       S.token = Array.from(crypto.getRandomValues(new Uint32Array(4)), x => x.toString(36)).join('');
       go('P');
-    }], ['ไม่ใช่ เลือกใหม่']]);
+    }], ['ไม่ใช่ตัวฉัน']]);
   };
 }
 function usedDialog(id, r) {
@@ -378,23 +409,29 @@ function usedDialog(id, r) {
   ask(`${esc(r.nick || r.name)} โหวตไปแล้ว`, `<strong>${esc(r.name)}</strong> ใช้สิทธิ์เมื่อ ${dmy(r.at)} เวลา ${hhmm(r.at)}<br>ผ่าน <strong>${esc(r.device)}</strong></p><p>ถ้าไม่ใช่คุณ ลองถามเจ้าของอุปกรณ์รุ่นนี้ดู`, [['ปิด']]);
 }
 
+const pips = g => `<span class="pips" aria-hidden="true">${Array.from({ length: MAX }, (_, i) => `<i class="${i < S[g].length ? 'on' : ''}"></i>`).join('')}</span>`;
+function left(g) {
+  const n = MAX - S[g].length, t = GUIDE[g].title;
+  return n === MAX ? `${t}: คุณโหวตได้อีก ${n} คน ต้องเลือกอย่างน้อย 1 คน` : n ? `${t}: คุณโหวตได้อีก ${n} คน หรือกดถัดไปได้เลย` : `${t}: เลือกครบ ${MAX} คนแล้ว กดถัดไป`;
+}
+
 function pick(g) {
   const G = GUIDE[g];
   app.innerHTML = `<section class="panel cut ${g}">${line(g === 'P' ? 2 : 3)}
-    <h1>เลือก${G.title}</h1><p>จาก${G.group} ไม่เกิน ${MAX} คน ${G.intro}</p>
+    <p class="voter">ผู้โหวต: <strong>${esc(call(S.me))}</strong></p><h1>เลือก${G.title}</h1><p>จาก${G.group} 1 ถึง ${MAX} คน ${G.intro}</p>
     <details open><summary>คนแบบไหนที่ควรได้รางวัลนี้</summary>${traits(g)}</details>
     ${searchBox}<div class="list" id="list"></div>
-    <div class="tray"><p id="sel" aria-live="polite"></p><div class="row"><button class="btn line" id="back">ย้อนกลับ</button><button class="btn" id="next"></button></div></div>
+    <div class="tray"><p id="sel" aria-live="polite"></p><div class="row"><button class="btn line" id="back">ย้อนกลับ</button><button class="btn" id="next">ถัดไป</button></div></div>
   </section>`;
   const tray = warn => {
     const a = S[g];
-    $('#sel').textContent = warn || (a.length ? `เลือกแล้ว ${a.length} จาก ${MAX}: ${a.map(i => call(person(i))).join(', ')}` : 'ยังไม่ได้เลือก');
-    $('#next').textContent = a.length ? 'ถัดไป' : 'ข้ามรางวัลนี้';
+    $('#sel').innerHTML = pips(g) + `<span>${warn ? esc(warn) : esc(left(g))}</span>` + (a.length ? `<small>เลือกแล้ว: ${a.map(i => esc(call(person(i)))).join(', ')}</small>` : '');
+    $('#next').disabled = !a.length;
   };
   wireList(S.staff.filter(p => p.id[0] === g), p => `<button class="person" data-id="${esc(p.id)}" aria-pressed="${S[g].includes(p.id)}">${card(p)}</button>`, (id, b) => {
     const a = S[g], i = a.indexOf(id);
     if (i >= 0) a.splice(i, 1);
-    else if (a.length >= MAX) return tray(`เลือกครบ ${MAX} คนแล้ว แตะชื่อที่เลือกไว้เพื่อเอาออกก่อน`);
+    else if (a.length >= MAX) return tray(`ครบ ${MAX} คนแล้ว ถ้าจะเปลี่ยน แตะชื่อที่เลือกไว้เพื่อเอาออกก่อน`);
     else a.push(id);
     b.setAttribute('aria-pressed', i < 0);
     tray();
@@ -405,23 +442,25 @@ function pick(g) {
 }
 
 function review() {
-  const box = g => `<h2>${GUIDE[g].title}</h2><div class="picked ${g}">${S[g].length ? S[g].map(id => `<div>${card(person(id))}</div>`).join('') : '<p>ไม่ได้เลือก</p>'}</div>`;
-  const n = S.P.length + S.S.length;
+  const box = g => `<h2>${GUIDE[g].title}</h2><div class="picked ${g}">${S[g].length ? S[g].map(id => `<div>${card(person(id))}</div>`).join('') : ''}</div><p class="count">${S[g].length ? `เลือก ${S[g].length} คน` + (S[g].length < MAX ? ` ยังโหวตได้อีก ${MAX - S[g].length} คน กดย้อนกลับเพื่อเลือกเพิ่ม` : ' ครบแล้ว') : 'ยังไม่ได้เลือก ต้องเลือกอย่างน้อย 1 คน'}</p>`;
+  const n = S.P.length && S.S.length;
   app.innerHTML = `<section class="panel cut">${line(4)}<h1>ตรวจก่อนส่งคะแนน</h1><p>ผู้โหวต: <strong>${esc(call(S.me))}</strong> (${esc(S.me.name)})</p>
     ${box('P')}${box('S')}
-    <div class="msg" id="msg" role="alert">${n ? 'ส่งแล้วแก้ไขหรือโหวตใหม่ไม่ได้' : 'ยังไม่ได้เลือกใคร ย้อนกลับไปเลือกอย่างน้อย 1 คน'}</div>
+    <div class="msg" id="msg" role="alert">${n ? 'ส่งแล้วแก้ไขหรือโหวตใหม่ไม่ได้' : 'ต้องเลือกรางวัลละอย่างน้อย 1 คน ย้อนกลับไปเลือกให้ครบ'}</div>
     <div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn line" id="back">ย้อนกลับ</button><button class="btn" id="send" ${n ? '' : 'disabled'}>ส่งคะแนน</button></div></section>`;
   $('#back').onclick = () => history.back();
   $('#send').onclick = send;
 }
 async function send() {
   if (S.sending) return;
+  if (lockGet()) return render('home');   // เพิ่งโหวตจากอีกแท็บของเครื่องนี้
   S.sending = true;
   $('#send').disabled = $('#back').disabled = true; $('#send').textContent = 'กำลังส่ง';
   const r = await api(null, { voter: S.me.id, P: S.P, S: S.S, token: S.token, device: await device() });
   S.sending = false;
   if (r.ok) {
     S.voted.add(S.me.id);
+    lockSet(S.me, r.at || now());
     history.replaceState({ v: 'done' }, '');
     return render('done');
   }
