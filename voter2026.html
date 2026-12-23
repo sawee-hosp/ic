@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#005A66">
+<meta name="robots" content="noindex">
+<title>โหวตบุคคลต้นแบบ 2026 รพ.สวี</title>
+<meta property="og:title" content="โหวตบุคคลต้นแบบ 2026 รพ.สวี">
+<meta property="og:description" content="5 ทศวรรษ รพ.สวี คนดีไม่สิ้นหาย">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sea:#005A66; --deep:#003F49; --ink:#07292E; --foam:#EFFAF7; --line:#BFDAD6; --soft:#4A6B6F;
+  --durian:#FFD23F; --coral:#FF8A73; --tone:var(--durian);
+  --cut:18px;
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--sea);-webkit-text-size-adjust:100%}
+body{font:400 17px/1.6 Anuphan,"Noto Sans Thai",Tahoma,sans-serif;color:var(--foam);min-height:100dvh;overflow-x:hidden}
+h1,h2,.num,.btn{font-family:"Chakra Petch",Anuphan,Tahoma,sans-serif;font-weight:700}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;text-align:left}
+:focus-visible{outline:3px solid var(--durian);outline-offset:3px}
+[hidden]{display:none!important}
+#swarm{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;width:min(1120px,100%);margin:auto;padding:max(24px,env(safe-area-inset-top)) 20px 40px}
+main:focus,h1:focus,h2:focus{outline:none}
+.cut{clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+
+/* หน้าแรก */
+.home{min-height:calc(100dvh - 64px);display:flex;flex-direction:column;justify-content:center;gap:26px;pointer-events:none}
+.home>*{pointer-events:auto}
+.home h1{font-size:clamp(40px,9.2vw,104px);line-height:1.18;letter-spacing:-.01em;text-shadow:0 0 34px var(--sea),0 0 12px var(--sea)}
+.home h1 span{display:block}
+.lead{font-size:clamp(18px,2.2vw,23px);font-weight:600;max-width:36em;text-shadow:0 0 14px var(--sea),0 0 5px var(--sea)}
+.clock{background:var(--deep);padding:18px 26px 20px;width:fit-content;max-width:100%}
+.clock p{font-weight:600}
+.digits{display:flex;gap:clamp(12px,3vw,26px)}
+.digits div{min-width:1.9em;font-size:clamp(46px,9vw,84px)}
+.digits .num{display:block;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--durian)}
+.digits small{display:block;font-size:15px;line-height:1.4}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{--cut:12px;min-height:54px;padding:10px 28px;font-size:20px;background:var(--durian);color:var(--ink);text-align:center;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.btn:hover{background:#FFE07A}
+.btn:focus-visible{outline:none;box-shadow:inset 0 0 0 4px var(--ink)}
+.btn[disabled]{background:#9DB8B7;color:#2F4D51;cursor:not-allowed}
+.btn.alt{background:var(--foam)}
+.btn.line{background:#D5E9E5}
+.turn{font-weight:600;text-shadow:0 0 8px var(--sea),0 0 3px var(--sea)}
+
+/* แผงเนื้อหา */
+.panel{background:var(--foam);color:var(--ink);width:min(820px,100%);margin:0 auto;padding:clamp(22px,4vw,40px)}
+.panel h1{font-size:clamp(28px,5vw,42px);line-height:1.3}
+.panel h2{font-size:23px;line-height:1.4;margin-top:28px}
+.panel p{max-width:42em}
+.stepline{display:flex;gap:6px;margin-bottom:18px}
+.stepline i{height:6px;flex:1;background:var(--line)}
+.stepline i.on{background:var(--sea)}
+.traits{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px}
+.traits li{padding-left:16px;border-left:5px solid var(--tone)}
+.traits b{font-weight:700}
+.rules{padding-left:1.4em;margin-top:10px;display:grid;gap:8px;max-width:44em}
+details{margin:16px 0 4px;background:#DFF1ED;padding:12px 16px}
+summary{font-weight:700;cursor:pointer}
+.two{display:grid;gap:8px 36px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.S{--tone:var(--coral)}
+
+.search{position:sticky;top:0;z-index:2;background:var(--foam);padding:14px 0 10px}
+.mine{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.mine input{flex:1 1 240px}
+.mine+.count{margin:10px 0}
+.search input,.mine input{width:100%;min-height:54px;padding:8px 16px;border:2px solid var(--sea);background:#fff;font-size:18px;border-radius:0}
+.search input::placeholder,.mine input::placeholder{color:#5C7A7D}
+.count{font-size:15px;color:var(--soft);margin-top:4px}
+.list{display:grid;gap:6px}
+@media(min-width:680px){.list{grid-template-columns:1fr 1fr}}
+.person{display:block;width:100%;min-height:76px;padding:10px 46px 10px 14px;background:#fff;border:2px solid var(--line);position:relative;line-height:1.4;overflow-wrap:anywhere}
+.person:hover{border-color:var(--sea)}
+.person b{display:block;font-size:19px}
+.person small{display:block;font-size:15px;color:var(--soft)}
+.person.used{background:#E2ECEA;border-style:dashed}
+.person.used b{color:var(--soft)}
+.person[aria-pressed=true]{background:var(--tone);border-color:var(--ink)}
+.person[aria-pressed=true] small{color:var(--ink)}
+.person[aria-pressed=true]::after{content:"";position:absolute;right:18px;top:26px;width:9px;height:18px;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(42deg)}
+.tray{position:sticky;bottom:0;background:var(--foam);padding:14px 0 max(4px,env(safe-area-inset-bottom));margin-top:14px;border-top:2px solid var(--line);z-index:2}
+.tray p{font-weight:600;margin-bottom:8px;overflow-wrap:anywhere}
+.tray .row{justify-content:space-between}
+.msg{background:#FFE2DB;color:#6B1505;padding:12px 16px;margin-top:14px;font-weight:600}
+.picked{margin-top:10px;display:grid;gap:6px}
+.picked div{border-left:8px solid var(--tone);background:#fff;padding:10px 14px}
+.picked b{font-size:19px}
+.picked small{display:block;font-size:15px;color:var(--soft)}
+
+/* ผลโหวต */
+.res{display:grid;gap:44px;padding-top:12px}
+.res>header h1{font-size:clamp(34px,7vw,74px);line-height:1.25;text-shadow:0 0 24px var(--sea),0 0 8px var(--sea)}
+.res h2{font-size:clamp(28px,5vw,46px);line-height:1.3;color:var(--tone);text-shadow:0 0 16px var(--sea),0 0 6px var(--sea)}
+.win{display:grid;gap:10px;margin-top:14px}
+.w{display:grid;grid-template-columns:auto 1fr auto;gap:4px 20px;align-items:center;background:var(--foam);color:var(--ink);padding:14px 24px;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .3s}
+.w .rk{font-size:36px;min-width:1.1em;line-height:1.1}
+.w b{font-size:22px;line-height:1.35;display:block}
+.w small{font-size:16px;color:var(--soft);display:block;line-height:1.45}
+.w .pt{font-size:28px;text-align:right;line-height:1.1}
+.w .pt small{font-family:Anuphan,sans-serif;font-weight:400;font-size:14px}
+.w.first{background:var(--tone);padding-block:26px}
+.w.first .rk{font-size:64px}.w.first b{font-size:clamp(28px,5vw,44px)}.w.first small{color:var(--ink)}
+.w.wait{opacity:0;transform:scale(.82)}
+@media(max-width:520px){.w{padding:12px 16px;column-gap:12px}.w.first .rk{font-size:46px}.digits div{min-width:1.6em}}
+
+dialog{border:0;padding:0;margin:auto;background:none;width:min(460px,calc(100% - 32px));color:var(--ink)}
+dialog::backdrop{background:rgba(0,40,46,.78)}
+.dlg{background:var(--foam);padding:28px 26px}
+.dlg h2{font-size:25px;line-height:1.4}
+.dlg p{margin-top:10px;overflow-wrap:anywhere}
+.dlg .row{margin-top:22px}
+.demo{position:relative;z-index:3;background:var(--coral);color:var(--ink);font-weight:700;text-align:center;padding:6px 12px}
+@media(prefers-reduced-motion:reduce){.w{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="swarm" aria-hidden="true"></canvas>
+<div class="demo" id="demo" hidden>โหมดตัวอย่าง: รายชื่อสมมติ ยังไม่ได้ใส่ API_URL</div>
+<main id="app"></main>
+<dialog id="dlg"><div class="dlg cut" id="dlgBody"></div></dialog>
+
+<script>
+/* ใส่ลิงก์ Web app ของ Apps Script (ลงท้ายด้วย /exec) ตรงนี้ที่เดียว */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwqJwRMQeptmE-30Y6p4WyaHUMhUSOtFO9TxdGh5VYlXOyhZTwHSL_X4Jp254OaIKuH0A/exec';
+
+const MAX = 2;
+const GUIDE = {
+  P: {
+    title: 'บุคคลต้นแบบ', group: 'สายวิชาชีพ', prizes: 5,
+    intro: 'เลือกจากคนที่ทำงานแล้วเราอยากทำตาม',
+    traits: [
+      ['เสียสละ', 'ลงแรงเพื่อส่วนรวม แม้ไม่ใช่หน้าที่โดยตรง'],
+      ['มีน้ำใจ', 'เห็นเพื่อนร่วมงานลำบากแล้วเข้าไปช่วยก่อนถูกขอ'],
+      ['ซื่อสัตย์ รับผิดชอบ', 'รักษาคำพูด กล้ารับและแก้ไขเมื่อผิดพลาด'],
+      ['ให้เกียรติทุกคน', 'สุภาพกับผู้ป่วย ญาติ และเพื่อนร่วมงานทุกตำแหน่ง'],
+      ['พัฒนาและแบ่งปัน', 'เรียนรู้สิ่งใหม่ แล้วสอนต่อให้คนอื่นเก่งขึ้นด้วย']
+    ]
+  },
+  S: {
+    title: 'ขวัญใจสายซับ', group: 'สายสนับสนุน', prizes: 3,
+    intro: 'เลือกจากคนเบื้องหลังที่ขาดไปแล้วงานสะดุด',
+    traits: [
+      ['ทุ่มเท', 'ทำงานเต็มที่เสมอ ไม่ว่าจะมีใครเห็นหรือไม่'],
+      ['ขยัน', 'งานเสร็จโดยไม่ต้องคอยตาม เสร็จแล้วยังช่วยคนอื่นต่อ'],
+      ['ไม่เคยบ่น', 'งานหนักหรืองานด่วนก็รับมือด้วยใจเย็นและรอยยิ้ม'],
+      ['ตรงต่อเวลาและรับผิดชอบ', 'มาตรงเวลา ส่งงานตามกำหนด และดูแลงานของตนจนเรียบร้อย'],
+      ['พึ่งพาได้', 'เรียกเมื่อไรก็มา รับปากแล้วทำให้จนเสร็จ']
+    ]
+  }
+};
+
+const $ = s => document.querySelector(s);
+const app = $('#app'), dlg = $('#dlg');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S = { staff: [], voted: new Set(), t: null, skew: 0, view: 'load', phase: '', me: null, P: [], S: [], token: '', q: '', sending: false, results: null, shown: false };
+const now = () => Date.now() + S.skew;
+const person = id => S.staff.find(p => p.id === id);
+const call = p => p.nick || p.name.split(' ')[0];
+const TH = o => new Intl.DateTimeFormat('th-TH', Object.assign({ timeZone: 'Asia/Bangkok' }, o));
+const hhmm = t => TH({ hour: '2-digit', minute: '2-digit', hour12: false }).format(t) + '\u00a0น.';
+const dmy = t => TH({ day: 'numeric', month: 'long', year: 'numeric' }).format(t);
+
+/* ---------- ติดต่อหลังบ้าน ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function api(query, body) {
+  if (!API_URL) return demoApi(query, body);
+  let last;
+  for (let i = 0; i < 4; i++) {
+    if (i) await sleep(900 * i + Math.random() * 1200);
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 35000);
+    try {
+      const r = await fetch(API_URL + (body ? '' : '?' + new URLSearchParams({ ...query, _: Date.now() })),
+        body ? { method: 'POST', body: JSON.stringify(body), signal: stop.signal } : { signal: stop.signal });
+      const j = await r.json();
+      if (j.code !== 'BUSY') return j;
+      last = j;
+    } catch (e) { last = { ok: false, code: 'NET', message: 'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง' }; }
+    finally { clearTimeout(timer); }
+  }
+  return last;
+}
+function absorb(d, sent) {
+  S.t = { open: d.open, close: d.close, reveal: d.reveal };
+  S.skew = d.now - (sent + Date.now()) / 2;
+  S.voted = new Set(d.voted);
+  if (d.staff) {
+    S.staff = d.staff.map(p => ({ ...p, hay: norm(p.name + ' ' + p.nick + ' ' + p.job + ' ' + alias(p.job)), nk: norm(p.nick), nm: norm(p.name) }));
+    swarm.load(S.staff.map(call));
+  }
+}
+async function boot() {
+  const sent = Date.now(), d = await api({ action: 'init' });
+  if (!d.ok) {
+    app.innerHTML = `<section class="panel cut"><h1>เปิดระบบไม่สำเร็จ</h1><div class="msg" role="alert">${esc(d.message)}</div><div class="row" style="margin-top:20px"><button class="btn" id="again">ลองอีกครั้ง</button></div></section>`;
+    $('#again').onclick = () => location.reload();
+    return;
+  }
+  absorb(d, sent);
+  S.phase = phase();
+  history.replaceState({ v: 'home' }, '');
+  render('home');
+  setInterval(tick, 500);
+  setInterval(() => { if (!document.hidden && S.phase === 'open') refresh(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+}
+async function refresh() {
+  const sent = Date.now(), d = await api({ action: 'status' });
+  if (!d.ok) return;
+  absorb(d, sent);
+  const el = $('#turn'); if (el) el.textContent = turnText();
+}
+
+/* ---------- เวลา ---------- */
+function phase() {
+  const n = now(), t = S.t;
+  return n < t.open ? 'before' : n < t.close ? 'open' : n < t.reveal ? 'closed' : 'result';
+}
+function tick() {
+  const p = phase();
+  if (p !== S.phase) {
+    S.phase = p;
+    if (!S.sending && S.view !== 'done' && S.view !== 'rules') { dlg.close(); render('home'); }
+  }
+  const el = $('#digits'); if (!el) return;
+  const target = { before: S.t.open, open: S.t.close, closed: S.t.reveal }[p];
+  if (!target) return;
+  let s = Math.max(0, Math.ceil((target - now()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400;
+  const parts = [[Math.floor(s / 3600), 'ชั่วโมง'], [Math.floor(s % 3600 / 60), 'นาที'], [s % 60, 'วินาที']];
+  if (d) parts.unshift([d, 'วัน']);
+  const html = parts.map(x => `<div><span class="num">${String(x[0]).padStart(2, '0')}</span><small>${x[1]}</small></div>`).join('');
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+
+/* ---------- ค้นหา ---------- */
+function norm(s) { return String(s).toLowerCase().normalize('NFC').replace(/ํา/g, 'ำ').replace(/เเ/g, 'แ').replace(/[\s.\-]+/g, ''); }
+function alias(j) {
+  return (/^จพ\./.test(j) ? 'เจ้าพนักงาน ' : '') + (/^นวก\./.test(j) ? 'นักวิชาการ ' : '') + (/^พยาบาล/.test(j) ? 'พยาบาล ' : '') +
+    (/^(นายแพทย์|ทันตแพทย์)/.test(j) ? 'หมอ แพทย์ ' : '') + (/^ทันตแพทย์/.test(j) ? 'หมอฟัน ' : '') + (/ขับรถ/.test(j) ? 'คนขับรถ ' : '');
+}
+function find(list, q) {
+  const w = q.trim().split(/\s+/).map(norm).filter(Boolean);
+  if (!w.length) return list;
+  const f = w[0], bare = s => s.replace(/^(พี่|น้อง|หมอ|เภสัช(น้อง)?|ช่าง|ป้า|ตา)/, '');
+  const score = p => p.nk === f || bare(p.nk) === f ? 0 : p.nm.startsWith(f) ? 1 : p.nk.includes(f) ? 2 : p.nm.includes(f) ? 3 : 4;
+  return list.filter(p => w.every(x => p.hay.includes(x))).map((p, i) => [score(p), i, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+}
+
+/* ---------- หน้าจอ ---------- */
+function go(v) { history.pushState({ v }, ''); render(v); }
+addEventListener('popstate', e => {
+  const v = (e.state && e.state.v) || 'home';
+  dlg.close();
+  if (S.sending) { history.pushState({ v: S.view }, ''); return; }
+  if (['P', 'S', 'review'].includes(v) && (!S.me || S.phase !== 'open')) return render('home');
+  render(v === 'done' ? 'home' : v);
+});
+function render(v) {
+  S.view = v; S.q = '';
+  ({ home, rules, who, P: () => pick('P'), S: () => pick('S'), review, done })[v]();
+  scrollTo(0, 0);
+  const h = app.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+const turnText = () => `ใช้สิทธิ์แล้ว ${S.voted.size} จาก ${S.staff.length} คน`;
+
+function home() {
+  if (S.phase === 'result') return result();
+  const head = { before: 'เปิดโหวตในอีก', open: 'เหลือเวลาโหวต', closed: 'ปิดโหวตแล้ว ประกาศผลในอีก' }[S.phase];
+  const lead = {
+    before: `โหวตบุคคลต้นแบบ 2026 วันที่ ${dmy(S.t.open)} เวลา ${hhmm(S.t.open)} ถึง ${hhmm(S.t.close)}`,
+    open: `โหวตบุคคลต้นแบบ 2026 ให้คนที่คุณอยากขอบคุณ ถึงเวลา ${hhmm(S.t.close)} วันนี้`,
+    closed: `ขอบคุณทุกเสียงโหวต พบกันเวลา ${hhmm(S.t.reveal)}`
+  }[S.phase];
+  app.innerHTML = `<section class="home">
+    <h1><span>5 ทศวรรษ รพ.สวี</span><span>คนดีไม่สิ้นหาย</span></h1>
+    <p class="lead">${lead}</p>
+    <div class="clock cut"><p>${head}</p><div class="digits" id="digits" role="timer"></div></div>
+    <div class="row">${S.phase === 'open' ? '<button class="btn" id="start">เริ่มโหวต</button>' : ''}
+      <button class="btn alt" id="rules">กติกาและเกณฑ์</button></div>
+    <p class="turn" id="turn">${S.phase === 'before' ? `ผู้มีสิทธิ์โหวต ${S.staff.length} คน` : turnText()}</p>
+  </section>`;
+  if ($('#start')) $('#start').onclick = () => { S.me = null; S.P = []; S.S = []; go('who'); };
+  $('#rules').onclick = () => go('rules');
+  if (S.phase === 'before') $('#turn').removeAttribute('id');
+  tick();
+}
+
+const traits = g => `<ul class="traits ${g}">${GUIDE[g].traits.map(t => `<li><b>${t[0]}</b> ${t[1]}</li>`).join('')}</ul>`;
+function rules() {
+  app.innerHTML = `<section class="panel cut">
+    <h1>กติกาและเกณฑ์การโหวต</h1>
+    <h2>เงื่อนไขการลงคะแนน</h2>
+    <ol class="rules">
+      <li>ผู้มีสิทธิ์ลงคะแนน คือเจ้าหน้าที่โรงพยาบาลสวีตามรายชื่อในระบบ จำนวน ${S.staff.length} คน</li>
+      <li>ลงคะแนนได้ในวันที่ ${dmy(S.t.open)} เวลา ${hhmm(S.t.open)} ถึง ${hhmm(S.t.close)} เมื่อพ้นเวลา ระบบปิดรับโดยอัตโนมัติ</li>
+      <li>ผู้ลงคะแนนต้องเลือกชื่อของตนเอง และใช้สิทธิ์ได้คนละ 1 ครั้ง เมื่อส่งแล้วแก้ไขหรือลงคะแนนใหม่ไม่ได้</li>
+      <li>เลือกบุคคลต้นแบบจากสายวิชาชีพได้ไม่เกิน ${MAX} คน และขวัญใจสายซับจากสายสนับสนุนได้ไม่เกิน ${MAX} คน</li>
+      <li>เลือกไม่ครบหรือเว้นรางวัลใดก็ได้ แต่ต้องเลือกรวมอย่างน้อย 1 คน</li>
+      <li>1 รายชื่อที่เลือก เท่ากับ 1 คะแนน ทุกคะแนนมีค่าเท่ากัน</li>
+      <li>บุคคลต้นแบบมี ${GUIDE.P.prizes} รางวัล ขวัญใจสายซับมี ${GUIDE.S.prizes} รางวัล หากมีผู้ได้คะแนนเท่ากับอันดับสุดท้าย ให้ได้รับรางวัลร่วมกันทุกคน</li>
+      <li>ประกาศผลวันที่ ${dmy(S.t.reveal)} เวลา ${hhmm(S.t.reveal)}</li>
+    </ol>
+    <h2>ข้อมูลที่ระบบบันทึก</h2>
+    <p>ระบบบันทึกชื่อผู้ใช้สิทธิ์ เวลา และรุ่นอุปกรณ์ ผู้ที่เลือกชื่อซ้ำจะเห็นเวลาและรุ่นอุปกรณ์นี้ ส่วนคะแนนเก็บเป็นยอดรวม ไม่บันทึกว่าใครเลือกใคร</p>
+    <div class="two">
+      <div><h2>${GUIDE.P.title}</h2><p>${GUIDE.P.intro}</p>${traits('P')}</div>
+      <div><h2>${GUIDE.S.title}</h2><p>${GUIDE.S.intro}</p>${traits('S')}</div>
+    </div>
+    <div class="row" style="margin-top:30px"><button class="btn" id="back">กลับหน้าแรก</button></div>
+  </section>`;
+  $('#back').onclick = () => history.back();
+}
+
+const line = n => `<div class="stepline" role="img" aria-label="ขั้นที่ ${n} จาก 4">${[1, 2, 3, 4].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+const card = p => `<b>${esc(p.nick || p.name)}</b><small>${p.nick ? esc(p.name) + '<br>' : ''}${esc(p.job)}</small>`;
+const searchBox = `<div class="search"><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="ค้นหาชื่อ" placeholder="ค้นหาชื่อจริง ชื่อเล่น หรือตำแหน่ง"><p class="count" id="count" aria-live="polite"></p></div>`;
+
+function wireList(source, draw, onTap) {
+  const paint = () => {
+    const r = find(source, S.q);
+    $('#count').textContent = r.length ? `พบ ${r.length} คน` : 'ไม่พบชื่อนี้ ลองพิมพ์แค่บางส่วนของชื่อหรือตำแหน่ง';
+    $('#list').innerHTML = r.map(draw).join('');
+  };
+  $('#q').oninput = e => { S.q = e.target.value; paint(); };
+  $('#list').onclick = e => { const b = e.target.closest('[data-id]'); if (b) onTap(b.dataset.id, b); };
+  paint();
+}
+
+function who() {
+  app.innerHTML = `<section class="panel cut">${line(1)}<h1>คุณคือใคร</h1><p>พิมพ์ชื่อจริง ชื่อเล่น หรือตำแหน่งของตัวเอง แล้วกดค้นหา</p>
+    <form class="mine" id="mine"><input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="ชื่อของฉัน" placeholder="พิมพ์ชื่อของคุณ"><button class="btn">ค้นหาชื่อของฉัน</button></form>
+    <p class="count" id="count" aria-live="polite"></p><div class="list" id="list"></div></section>`;
+  const clear = t => { $('#count').textContent = t; $('#list').innerHTML = ''; };
+  $('#q').oninput = () => clear('');          // แก้คำค้นแล้วต้องกดค้นหาใหม่
+  $('#mine').onsubmit = e => {
+    e.preventDefault();
+    const q = $('#q').value;
+    if (norm(q).length < 2) return clear('พิมพ์อย่างน้อย 2 ตัวอักษร');
+    const r = find(S.staff, q);
+    if (!r.length) return clear('ไม่พบชื่อนี้ ตรวจตัวสะกด หรือลองใช้ชื่อเล่น');
+    $('#count').textContent = `พบ ${r.length} คน แตะชื่อของคุณ`;
+    $('#list').innerHTML = r.map(p => {
+      const u = S.voted.has(p.id);
+      return `<button class="person ${u ? 'used' : ''}" data-id="${esc(p.id)}">${card(p)}${u ? '<small><strong>ใช้สิทธิ์แล้ว</strong></small>' : ''}</button>`;
+    }).join('');
+    $('#q').blur();
+  };
+  $('#list').onclick = async e => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    const id = b.dataset.id;
+    if (b.disabled) return;
+    b.disabled = true;
+    const r = await api({ action: 'check', id });
+    b.disabled = false;
+    if (S.view !== 'who') return;
+    if (r.code === 'USED') return usedDialog(id, r);
+    if (!r.ok) return ask('ตรวจสอบสิทธิ์ไม่สำเร็จ', esc(r.message), [['ปิด']]);
+    const p = person(id);
+    ask(`คุณคือ ${esc(call(p))} ใช่ไหม`, `${esc(p.name)}<br>${esc(p.job)}`, [['ใช่ เริ่มเลือก', () => {
+      S.me = p; S.P = []; S.S = [];
+      S.token = Array.from(crypto.getRandomValues(new Uint32Array(4)), x => x.toString(36)).join('');
+      go('P');
+    }], ['ไม่ใช่ เลือกใหม่']]);
+  };
+}
+function usedDialog(id, r) {
+  S.voted.add(id);
+  ask(`${esc(r.nick || r.name)} โหวตไปแล้ว`, `<strong>${esc(r.name)}</strong> ใช้สิทธิ์เมื่อ ${dmy(r.at)} เวลา ${hhmm(r.at)}<br>ผ่าน <strong>${esc(r.device)}</strong></p><p>ถ้าไม่ใช่คุณ ลองถามเจ้าของอุปกรณ์รุ่นนี้ดู`, [['ปิด']]);
+}
+
+function pick(g) {
+  const G = GUIDE[g];
+  app.innerHTML = `<section class="panel cut ${g}">${line(g === 'P' ? 2 : 3)}
+    <h1>เลือก${G.title}</h1><p>จาก${G.group} ไม่เกิน ${MAX} คน ${G.intro}</p>
+    <details open><summary>คนแบบไหนที่ควรได้รางวัลนี้</summary>${traits(g)}</details>
+    ${searchBox}<div class="list" id="list"></div>
+    <div class="tray"><p id="sel" aria-live="polite"></p><div class="row"><button class="btn line" id="back">ย้อนกลับ</button><button class="btn" id="next"></button></div></div>
+  </section>`;
+  const tray = warn => {
+    const a = S[g];
+    $('#sel').textContent = warn || (a.length ? `เลือกแล้ว ${a.length} จาก ${MAX}: ${a.map(i => call(person(i))).join(', ')}` : 'ยังไม่ได้เลือก');
+    $('#next').textContent = a.length ? 'ถัดไป' : 'ข้ามรางวัลนี้';
+  };
+  wireList(S.staff.filter(p => p.id[0] === g), p => `<button class="person" data-id="${esc(p.id)}" aria-pressed="${S[g].includes(p.id)}">${card(p)}</button>`, (id, b) => {
+    const a = S[g], i = a.indexOf(id);
+    if (i >= 0) a.splice(i, 1);
+    else if (a.length >= MAX) return tray(`เลือกครบ ${MAX} คนแล้ว แตะชื่อที่เลือกไว้เพื่อเอาออกก่อน`);
+    else a.push(id);
+    b.setAttribute('aria-pressed', i < 0);
+    tray();
+  });
+  tray();
+  $('#back').onclick = () => history.back();
+  $('#next').onclick = () => go(g === 'P' ? 'S' : 'review');
+}
+
+function review() {
+  const box = g => `<h2>${GUIDE[g].title}</h2><div class="picked ${g}">${S[g].length ? S[g].map(id => `<div>${card(person(id))}</div>`).join('') : '<p>ไม่ได้เลือก</p>'}</div>`;
+  const n = S.P.length + S.S.length;
+  app.innerHTML = `<section class="panel cut">${line(4)}<h1>ตรวจก่อนส่งคะแนน</h1><p>ผู้โหวต: <strong>${esc(call(S.me))}</strong> (${esc(S.me.name)})</p>
+    ${box('P')}${box('S')}
+    <div class="msg" id="msg" role="alert">${n ? 'ส่งแล้วแก้ไขหรือโหวตใหม่ไม่ได้' : 'ยังไม่ได้เลือกใคร ย้อนกลับไปเลือกอย่างน้อย 1 คน'}</div>
+    <div class="row" style="margin-top:20px;justify-content:space-between"><button class="btn line" id="back">ย้อนกลับ</button><button class="btn" id="send" ${n ? '' : 'disabled'}>ส่งคะแนน</button></div></section>`;
+  $('#back').onclick = () => history.back();
+  $('#send').onclick = send;
+}
+async function send() {
+  if (S.sending) return;
+  S.sending = true;
+  $('#send').disabled = $('#back').disabled = true; $('#send').textContent = 'กำลังส่ง';
+  const r = await api(null, { voter: S.me.id, P: S.P, S: S.S, token: S.token, device: await device() });
+  S.sending = false;
+  if (r.ok) {
+    S.voted.add(S.me.id);
+    history.replaceState({ v: 'done' }, '');
+    return render('done');
+  }
+  if (r.code === 'USED') { usedDialog(S.me.id, r); history.replaceState({ v: 'home' }, ''); return render('home'); }
+  $('#msg').textContent = r.message; $('#send').textContent = 'ส่งคะแนน';
+  $('#send').disabled = r.code === 'CLOSED'; $('#back').disabled = false;
+}
+function done() {
+  const n = S.P.length + S.S.length;
+  app.innerHTML = `<section class="panel cut"><h1>ส่งคะแนนแล้ว ขอบคุณ ${esc(call(S.me))}</h1>
+    <p style="margin-top:10px">บันทึก ${n} คะแนนเรียบร้อย พบกันตอนประกาศผล เวลา ${hhmm(S.t.reveal)}</p>
+    <div class="row" style="margin-top:24px"><button class="btn" id="home">กลับหน้าแรก</button></div></section>`;
+  S.P = []; S.S = [];
+  $('#home').onclick = () => { S.me = null; history.replaceState({ v: 'home' }, ''); render('home'); };
+}
+
+function ask(title, body, buttons) {
+  $('#dlgBody').innerHTML = `<h2>${title}</h2><p>${body}</p><div class="row">${buttons.map((b, i) => `<button class="btn ${i ? 'line' : ''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
+  $('#dlgBody').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; dlg.close(); const f = buttons[b.dataset.i][1]; if (f) f(); };
+  if (!dlg.open) dlg.showModal();
+}
+
+/* ---------- ประกาศผล ---------- */
+async function result() {
+  if (!S.results) {
+    app.innerHTML = `<section class="home"><h1><span>กำลังนับคะแนน</span></h1><p class="lead" id="wait">รอสักครู่</p></section>`;
+    if (!S.shown) await sleep(Math.random() * 2500);
+    const r = await api({ action: 'results' });
+    if (!r.ok) {
+      if (S.view !== 'home') return;
+      $('#wait').textContent = 'ยังโหลดผลไม่ได้ ระบบกำลังลองใหม่';
+      setTimeout(() => { if (S.view === 'home') result(); }, 4000);
+      return;
+    }
+    S.results = r;
+    if (S.view !== 'home') return;
+  }
+  const R = S.results;
+  const block = g => `<section class="${g}"><h2>${GUIDE[g].title}</h2><div class="win">${R[g].length ? R[g].map(w => `<article class="w cut ${w.rank === 1 ? 'first' : ''} wait">
+      <span class="rk num" aria-label="อันดับ ${w.rank}">${w.rank}</span><div><b>${esc(w.nick || w.name)}</b><small>${w.nick ? esc(w.name) + '<br>' : ''}${esc(w.job)}</small></div>
+      <span class="pt num">${w.votes}<small>คะแนน</small></span></article>`).join('') : '<p class="lead">ไม่มีผู้ได้รับคะแนนในรางวัลนี้</p>'}</div></section>`;
+  app.innerHTML = `<div class="res"><header><h1>5 ทศวรรษ รพ.สวี <span style="display:inline-block">คนดีไม่สิ้นหาย</span></h1><p class="lead">ผลโหวตบุคคลต้นแบบ 2026 จากผู้ใช้สิทธิ์ ${R.turnout} คน</p>
+    <div class="row" style="margin-top:16px"><button class="btn" id="replay">เล่นการประกาศผลอีกครั้ง</button><button class="btn alt" id="all">แสดงทั้งหมดทันที</button></div></header>${block('S')}${block('P')}</div>`;
+  $('#replay').onclick = () => play();
+  $('#all').onclick = () => { run++; app.querySelectorAll('.w').forEach(w => w.classList.remove('wait')); };
+  if (calm || S.shown) $('#all').click(); else play();
+  S.shown = true;
+}
+let run = 0;
+async function play() {
+  const me = ++run;
+  app.querySelectorAll('.w').forEach(w => w.classList.add('wait'));
+  for (const sec of app.querySelectorAll('.win')) {
+    const list = [...sec.querySelectorAll('.w')].reverse();
+    for (const w of list) {
+      const first = w.classList.contains('first');
+      await sleep(first ? 2200 : 1300);
+      if (me !== run || !w.isConnected) return;
+      w.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+      await sleep(calm ? 0 : 350);
+      if (me !== run) return;
+      w.classList.remove('wait');
+      if (first) swarm.burst();
+    }
+    await sleep(1800);
+    if (me !== run) return;
+  }
+}
+
+/* ---------- รุ่นอุปกรณ์ ---------- */
+async function device() {
+  const ua = navigator.userAgent, d = navigator.userAgentData;
+  let model = '', os = '';
+  if (d && d.getHighEntropyValues) { try { model = (await d.getHighEntropyValues(['model'])).model || ''; } catch (e) {} }
+  if (/iPhone/.test(ua)) os = `iPhone (จอ ${Math.min(screen.width, screen.height)}×${Math.max(screen.width, screen.height)})`;
+  else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) os = 'iPad';
+  else if (/Android/.test(ua)) {
+    if (!model) { const m = ua.match(/Android [\d.]+; (?:[a-z]{2}[-_][A-Za-z]{2}; )?([^;)]+?)(?: Build\/[^;)]*)?[;)]/); model = m && !/^(K|wv|Mobile)$/.test(m[1].trim()) ? m[1].trim() : ''; }
+    const brand = /^SM-/.test(model) ? 'Samsung ' : /^CPH/.test(model) ? 'OPPO ' : /^RMX/.test(model) ? 'realme ' : /^V\d{4}/.test(model) ? 'vivo ' : '';
+    os = 'มือถือ Android ' + (model ? brand + model : '(ไม่ทราบรุ่น)');
+  }
+  else if (/Windows/.test(ua)) os = 'คอมพิวเตอร์ Windows';
+  else if (/Macintosh/.test(ua)) os = 'คอมพิวเตอร์ Mac';
+  else if (/CrOS/.test(ua)) os = 'Chromebook';
+  else if (/Linux/.test(ua)) os = 'คอมพิวเตอร์ Linux';
+  else os = 'อุปกรณ์ไม่ทราบรุ่น';
+  const b = /\bLine\//.test(ua) ? 'LINE' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /Edg/.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '';
+  return os + (b ? ', ' + b : '');
+}
+
+/* ---------- ฝูงชื่อเล่นวิ่งเต็มพื้นหลัง ---------- */
+const swarm = (() => {
+  const c = $('#swarm'), x = c.getContext('2d'), tint = ['#7FD6CF', '#B9EFE6', '#FFD23F', '#FF8A73', '#4FB9B8'];
+  let names = [], bits = [], W, H, D, last = 0, kick = 0;
+  const sprite = (t, size, color) => {
+    const s = document.createElement('canvas'), g = s.getContext('2d'), f = `700 ${size * D}px "Chakra Petch",Anuphan,Tahoma`;
+    g.font = f; s.width = Math.ceil(g.measureText(t).width) + 8; s.height = Math.ceil(size * D * 1.9);
+    g.font = f; g.fillStyle = color; g.textBaseline = 'middle'; g.fillText(t, 4, s.height / 2);
+    return s;
+  };
+  function build() {
+    W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 2);
+    c.width = W * D; c.height = H * D; bits = [];
+    if (!names.length) return;
+    const pool = names.slice().sort(() => Math.random() - .5), n = Math.min(400, Math.max(110, Math.round(W * H / 3300)));
+    for (let i = 0; i < n; i++) {
+      const z = Math.pow(Math.random(), 1.8), size = 14 + z * (W < 600 ? 20 : 34), a = Math.random() * 6.283, v = (18 + z * 58) * (.7 + Math.random() * .6);
+      const s = sprite(pool[i % pool.length], size, tint[Math.floor(Math.random() * tint.length)]);
+      bits.push({ s, w: s.width / D, h: s.height / D, x: Math.random() * (W + 120) - 60, y: Math.random() * (H + 60) - 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .55, a: .2 + z * .38 });
+    }
+    bits.sort((p, q) => p.a - q.a);
+    draw();
+  }
+  function draw() {
+    x.setTransform(D, 0, 0, D, 0, 0); x.clearRect(0, 0, W, H);
+    for (const b of bits) { x.globalAlpha = Math.min(1, b.a + kick * .4); x.drawImage(b.s, b.x, b.y, b.w, b.h); }
+  }
+  function frame(t) {
+    requestAnimationFrame(frame);
+    if (t - last < 30) return;
+    const dt = Math.min(.1, (t - last) / 1000); last = t;
+    kick *= Math.pow(.25, dt);
+    const m = 1 + kick * 9;
+    for (const b of bits) {
+      b.x += b.vx * dt * m; b.y += b.vy * dt * m;
+      if (b.x > W + 10) b.x = -b.w; else if (b.x < -b.w - 10) b.x = W;
+      if (b.y > H + 5) b.y = -b.h; else if (b.y < -b.h - 5) b.y = H;
+    }
+    draw();
+  }
+  let rt, lw = 0;
+  addEventListener('resize', () => { if (innerWidth === lw && Math.abs(innerHeight - H) < 160) return; lw = innerWidth; clearTimeout(rt); rt = setTimeout(build, 200); });
+  return {
+    load(n) {
+      names = [...new Set(n)]; lw = innerWidth;
+      const f = '700 20px "Chakra Petch"';
+      Promise.race([Promise.all([document.fonts.load(f, 'ก'), document.fonts.load(f, 'A')]), sleep(2500)]).catch(() => {}).then(build);
+      if (!calm && !last) { last = 1; requestAnimationFrame(frame); }
+    },
+    burst() { if (!calm) kick = 1; }
+  };
+})();
+
+/* ---------- โหมดตัวอย่าง (ใช้เมื่อ API_URL ว่าง) เปิดดูช่วงอื่นด้วย ?demo=before | open | closed | result ---------- */
+let demoDb;
+async function demoApi(q, body) {
+  await sleep(250);
+  if (!demoDb) {
+    $('#demo').hidden = false;
+    const nick = 'ต้นกล้า ใบบัว ภูผา ข้าวหอม น้ำใส ตะวัน ฟ้าใส มะลิ ขุนเขา ไออุ่น พอใจ ทะเล ดาวเรือง สายลม ชบา ปลื้ม กานพลู ต้นไม้ อิ่มเอม ทองดี'.split(' ');
+    const staff = nick.concat(nick).map((k, i) => ({ id: (i < 24 ? 'P' : 'S') + String(i < 24 ? i + 1 : i - 23).padStart(3, '0'), name: `ตัวอย่าง คนที่${i + 1}`, nick: k, job: i < 24 ? ['พยาบาลวิชาชีพ', 'เภสัชกร', 'นักกายภาพบำบัด'][i % 3] : ['พนักงานช่วยเหลือคนไข้', 'พนักงานขับรถยนต์'][i % 2] }));
+    const n = Date.now(), h = 3600e3, p = new URLSearchParams(location.search).get('demo') || 'open';
+    const t = { before: [2, 10, 12], open: [-3, 5, 7], closed: [-9, -1, 1], result: [-11, -3, -1] }[p] || [-3, 5, 7];
+    demoDb = { staff, open: n + t[0] * h, close: n + t[1] * h, reveal: n + t[2] * h, voted: { P002: { at: n - h, device: 'มือถือ Android Samsung SM-A546E, LINE' } } };
+  }
+  const d = demoDb;
+  if (body) { d.voted[body.voter] = { at: Date.now(), device: body.device }; return { ok: true }; }
+  if (q.action === 'check') { const u = d.voted[q.id], p = d.staff.find(s => s.id === q.id); return u ? { ok: false, code: 'USED', name: p.name, nick: p.nick, ...u } : { ok: true }; }
+  if (q.action === 'results') {
+    const mk = (g, v) => d.staff.filter(s => s.id[0] === g).slice(0, v.length).map((s, i) => ({ ...s, votes: v[i], rank: 1 + v.filter(y => y > v[i]).length }));
+    return { ok: true, turnout: 38, P: mk('P', [20, 18, 18, 15, 12, 12]), S: mk('S', [22, 17, 9]) };
+  }
+  return { ok: true, now: Date.now(), open: d.open, close: d.close, reveal: d.reveal, voted: Object.keys(d.voted), staff: q.action === 'init' ? d.staff : undefined };
+}
+
+app.innerHTML = '<section class="home"><h1><span>5 ทศวรรษ รพ.สวี</span><span>คนดีไม่สิ้นหาย</span></h1><p class="lead">กำลังโหลดรายชื่อ</p></section>';
+boot();
+</script>
+</body>
+</html>
