@@ -438,7 +438,11 @@ function pick(g) {
   });
   tray();
   $('#back').onclick = () => history.back();
-  $('#next').onclick = () => go(g === 'P' ? 'S' : 'review');
+  $('#next').onclick = () => {
+    const next = () => go(g === 'P' ? 'S' : 'review'), n = MAX - S[g].length;
+    if (!n) return next();
+    ask(`คุณยังมีโควตาโหวต "${G.title}" ได้อีก ${n} คน`, `ตอนนี้เลือกแล้ว: <strong>${S[g].map(i => esc(call(person(i)))).join(', ')}</strong>`, [['โหวตเพิ่ม', () => $('#q').scrollIntoView({ block: 'center' })], ['พอแล้ว', next]]);
+  };
 }
 
 function review() {
